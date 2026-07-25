@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Ringer — we make the call</title>
+<style>
+  :root {
+    --bg: #0b0d12;
+    --panel: #141821;
+    --line: #232a37;
+    --ink: #f3f5f8;
+    --dim: #8b95a7;
+    --acc: #ff5a3c;
+    --acc2: #ffb03c;
+    --ok: #38d39f;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    background:
+      radial-gradient(1100px 600px at 82% -8%, rgba(255,90,60,0.16), transparent 60%),
+      radial-gradient(900px 520px at 8% 108%, rgba(255,176,60,0.10), transparent 60%),
+      var(--bg);
+    color: var(--ink);
+    min-height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 28px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .phone {
+    width: 390px;
+    max-width: 100%;
+    background: linear-gradient(180deg, #10141c, #0c0f16);
+    border: 1px solid var(--line);
+    border-radius: 40px;
+    padding: 22px 22px 26px;
+    box-shadow: 0 40px 90px -30px rgba(0,0,0,0.8), inset 0 1px 0 rgba(255,255,255,0.04);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .status {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: var(--dim);
+    letter-spacing: 0.3px;
+    margin-bottom: 22px;
+  }
+  .status .dot { color: var(--ok); }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .logo {
+    width: 34px; height: 34px;
+    border-radius: 11px;
+    background: linear-gradient(135deg, var(--acc), var(--acc2));
+    display: grid; place-items: center;
+    font-size: 18px;
+    box-shadow: 0 8px 22px -6px rgba(255,90,60,0.6);
+  }
+  .brand h1 {
+    font-size: 20px;
+    letter-spacing: -0.5px;
+    font-weight: 700;
+  }
+  .brand span { color: var(--acc); }
+
+  .pitch {
+    font-size: 27px;
+    line-height: 1.18;
+    font-weight: 800;
+    letter-spacing: -0.9px;
+    margin: 6px 0 4px;
+  }
+  .pitch em {
+    font-style: normal;
+    background: linear-gradient(120deg, var(--acc), var(--acc2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .sub {
+    color: var(--dim);
+    font-size: 13.5px;
+    line-height: 1.5;
+    margin: 12px 0 20px;
+  }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 16px 16px 18px;
+  }
+  .card label {
+    display: block;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.4px;
+    color: var(--dim);
+    margin-bottom: 9px;
+  }
+  .field {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #0c0f16;
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    padding: 11px 13px;
+    margin-bottom: 12px;
+  }
+  .field:focus-within { border-color: var(--acc); }
+  .field .biz { font-size: 15px; }
+  .field input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--ink);
+    font-size: 14px;
+    font-family: inherit;
+  }
+  .field input::placeholder { color: #5a6578; }
+
+  .cta {
+    width: 100%;
+    border: none;
+    border-radius: 15px;
+    padding: 15px;
+    font-size: 15.5px;
+    font-weight: 700;
+    font-family: inherit;
+    color: #1a0d08;
+    background: linear-gradient(120deg, var(--acc), var(--acc2));
+    cursor: pointer;
+    letter-spacing: 0.2px;
+    box-shadow: 0 14px 30px -10px rgba(255,90,60,0.55);
+    transition: transform 0.12s ease, filter 0.12s ease;
+  }
+  .cta:hover { filter: brightness(1.06); }
+  .cta:active { transform: scale(0.98); }
+
+  /* live call state */
+  .live {
+    display: none;
+    margin-top: 14px;
+    background: #0c0f16;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 15px 16px;
+  }
+  .live.on { display: block; }
+  .live .row {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    margin-bottom: 12px;
+  }
+  .ring {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: rgba(56,211,159,0.14);
+    display: grid; place-items: center;
+    position: relative;
+  }
+  .ring::after {
+    content: "";
+    position: absolute; inset: 0;
+    border-radius: 50%;
+    border: 2px solid var(--ok);
+    animation: pulse 1.4s ease-out infinite;
+  }
+  @keyframes pulse {
+    0% { transform: scale(1); opacity: 0.9; }
+    100% { transform: scale(1.7); opacity: 0; }
+  }
+  .live .who { font-size: 14px; font-weight: 600; }
+  .live .st { font-size: 12px; color: var(--ok); }
+  .live .transcript {
+    font-size: 13px;
+    color: var(--dim);
+    line-height: 1.55;
+    min-height: 40px;
+  }
+  .live .transcript b { color: var(--ink); font-weight: 600; }
+
+  .eq { display: inline-flex; gap: 3px; align-items: flex-end; height: 16px; margin-left: 2px; vertical-align: middle; }
+  .eq i {
+    width: 3px; background: var(--ok); border-radius: 2px;
+    animation: eq 0.9s ease-in-out infinite;
+  }
+  .eq i:nth-child(1){ height: 6px; animation-delay: 0s; }
+  .eq i:nth-child(2){ height: 14px; animation-delay: 0.15s; }
+  .eq i:nth-child(3){ height: 9px; animation-delay: 0.3s; }
+  .eq i:nth-child(4){ height: 15px; animation-delay: 0.45s; }
+  @keyframes eq { 0%,100%{ transform: scaleY(0.4);} 50%{ transform: scaleY(1);} }
+
+  .foot {
+    text-align: center;
+    margin-top: 18px;
+    font-size: 11.5px;
+    color: #5a6578;
+    letter-spacing: 0.2px;
+  }
+</style>
+</head>
+<body>
+  <div class="phone">
+    <div class="status">
+      <span>9:41</span>
+      <span><span class="dot">●</span> on the line for you</span>
+    </div>
+
+    <div class="brand">
+      <div class="logo">📞</div>
+      <h1>Ring<span>er</span></h1>
+    </div>
+
+    <p class="pitch">Their website can't cut it? <em>We'll make the call.</em></p>
+    <p class="sub">Tell us what you need. Ringer dials the business, waits through the hold music, and handles the conversation — so you never have to.</p>
+
+    <div class="card">
+      <label>What should we sort out?</label>
+      <div class="field">
+        <span class="biz">🏥</span>
+        <input id="biz" type="text" value="Dr. Lin's office" aria-label="Business" />
+      </div>
+      <div class="field">
+        <span class="biz">💬</span>
+        <input id="task" type="text" value="reschedule my Thursday appointment to next week" aria-label="Task" />
+      </div>
+      <button class="cta" id="go">Make the call →</button>
+
+      <div class="live" id="live">
+        <div class="row">
+          <div class="ring">📞</div>
+          <div>
+            <div class="who" id="who">Calling Dr. Lin's office…</div>
+            <div class="st" id="st">connected · Ringer is speaking <span class="eq"><i></i><i></i><i></i><i></i></span></div>
+          </div>
+        </div>
+        <div class="transcript" id="tx"></div>
+      </div>
+    </div>
+
+    <div class="foot">You get a text the moment it's done. No hold music. No robots at you.</div>
+  </div>
+
+<script>
+  const go = document.getElementById('go');
+  const live = document.getElementById('live');
+  const who = document.getElementById('who');
+  const st = document.getElementById('st');
+  const tx = document.getElementById('tx');
+
+  const script = [
+    ['Ringer', "Hi, I'm calling on behalf of a patient to reschedule an appointment."],
+    ['Front desk', "Sure — what's the current appointment?"],
+    ['Ringer', "Thursday at 2pm. They'd like next week instead."],
+    ['Front desk', "We have Tuesday at 11am open."],
+    ['Ringer', "That works. Please book it."],
+  ];
+
+  go.addEventListener('click', () => {
+    const biz = document.getElementById('biz').value || 'the business';
+    who.textContent = 'Calling ' + biz + '…';
+    live.classList.add('on');
+    tx.innerHTML = '';
+    st.innerHTML = 'connected · Ringer is speaking <span class="eq"><i></i><i></i><i></i><i></i></span>';
+    go.disabled = true;
+    go.textContent = 'On the line…';
+
+    let i = 0;
+    const tick = () => {
+      if (i >= script.length) {
+        st.innerHTML = '✅ done · Tuesday 11am booked';
+        tx.innerHTML += '<div style="margin-top:8px;color:var(--ok);font-weight:600">Sorted. We texted you the confirmation.</div>';
+        go.disabled = false;
+        go.textContent = 'Make another call →';
+        return;
+      }
+      const [spk, line] = script[i++];
+      tx.innerHTML += '<div style="margin-bottom:4px"><b>' + spk + ':</b> ' + line + '</div>';
+      setTimeout(tick, 1200);
+    };
+    setTimeout(tick, 700);
+  });
+</script>
+</body>
+</html>
